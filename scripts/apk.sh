@@ -13,9 +13,13 @@ cp android/app/build/outputs/apk/debug/app-debug.apk releases/sillybullet.apk
 ok "releases/sillybullet.apk ($(du -h releases/sillybullet.apk | cut -f1))"
 
 ADB="$ANDROID_HOME/platform-tools/adb"
-if "$ADB" devices | grep -qE 'device$'; then
-  run "Install on the phone" install "$ADB" install -r releases/sillybullet.apk
-  "$ADB" shell am start -n com.repogamesstudio.sillybullet/.MainActivity >/dev/null
+# The same phone can be listed twice (cable and Wi-Fi), next to emulators: take the one on the cable, else the first.
+ready="$("$ADB" devices | tr -d '\r' | awk '$2 == "device" { print $1 }')"
+phone="${ANDROID_SERIAL:-$(grep -vE '^emulator-|^adb-|:' <<<"$ready" | head -n1 || true)}"
+phone="${phone:-$(head -n1 <<<"$ready")}"
+if [[ -n "$phone" ]]; then
+  run "Install on $phone" install "$ADB" -s "$phone" install -r releases/sillybullet.apk
+  "$ADB" -s "$phone" shell am start -n com.repogamesstudio.sillybullet/.MainActivity >/dev/null
   ok "SillyBullet started on the phone"
 else
   echo "No phone connected. Copy the APK to the phone and open it there, or connect it by USB and run this again."

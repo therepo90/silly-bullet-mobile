@@ -2,6 +2,13 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-18 – fix: install with more than one device connected
+
+### Fixed
+
+- `./scripts/apk.sh` installs on the phone on the cable when `adb` also sees an emulator or the same phone over Wi-Fi.
+  `ANDROID_SERIAL` chooses another one.
+
 ## 2026-12-18 – feat: SillyBullet for Android
 
 ### Added
