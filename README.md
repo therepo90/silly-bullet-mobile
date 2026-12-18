@@ -1,3 +1,5 @@
+<img src="src/assets/icon.png" width="96" alt="">
+
 # SillyBullet for phones
 
 **One chat between your phone and your computers.** Send yourself a link, a note, a photo or a whole film, and it is there
@@ -28,7 +30,7 @@ Built with Angular 20, Ionic 8 and Capacitor 8: one code base for Android and, l
 ## Build it
 
 You need Node 22 and Android Studio (for its SDK and Java), and a running
-[SillyBullet server](https://github.com/therepo90/silly-bullet#run-your-own-server). Put its address into
+[SillyBullet server](https://github.com/therepo90/silly-bullet#the-server). Put its address into
 `src/environments/environment.prod.ts`, then:
 
 ```sh
@@ -68,6 +70,8 @@ Decisions are recorded in [docs/adr](docs/adr/README.md), changes in [CHANGELOG.
 
 On a Mac: `npm install @capacitor/ios && npx cap add ios && npx cap open ios`. Not tried yet.
 
----
+## License
 
-Made by [RepoGamesStudio](https://therepo90.github.io).
+Copyright © 2026 RepoGamesStudio. **All rights reserved** – see [LICENSE](LICENSE). The source code is public so it can be
+read, but it may not be used, copied, modified or distributed without written permission from RepoGamesStudio (contact:
+[therepo90.github.io](https://therepo90.github.io)).

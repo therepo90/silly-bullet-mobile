@@ -2,6 +2,13 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-19 – feat: handwritten icon, licence
+
+### Changed
+
+- New icon with the handwritten "silly", as SillyNotes has.
+- Licence: all rights reserved.
+
 ## 2026-12-19 – feat: edit and delete, notifications, About
 
 Needs a server from the same day or newer.
