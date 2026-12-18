@@ -1,0 +1,52 @@
+small {
+  margin-left: 8px;
+  font-size: 13px;
+  font-weight: normal;
+}
+
+/*
+ * Reversed: the list starts at its bottom end and stays there when messages or photos arrive, and older messages added at
+ * the far end do not move what is being read.
+ */
+.list {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 8px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Bubbles keep their height instead of being squeezed into the screen. */
+.list > * {
+  flex-shrink: 0;
+}
+
+.notice {
+  margin: auto;
+}
+
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 4px 8px;
+}
+
+ion-textarea {
+  --background: var(--sb-field);
+  --border-color: var(--sb-border);
+  --border-radius: 12px;
+  --padding-top: 12px;
+  --padding-bottom: 12px;
+  min-height: 44px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.composer ion-button {
+  height: 44px;
+  margin: 0 0 6px;
+}

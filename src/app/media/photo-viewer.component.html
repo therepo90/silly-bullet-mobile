@@ -1,0 +1,21 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button aria-label="Close" (click)="close()"><ion-icon slot="icon-only" name="close" /></ion-button>
+    </ion-buttons>
+    <ion-title>{{ current()?.attachment?.name }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [scrollY]="false">
+  <div class="viewer">
+    <div class="strip" (scroll)="onScroll($event)">
+      @for (photo of photos; track photo.id) {
+        <div class="page"><img [src]="photo.url" [alt]="photo.attachment.name" loading="lazy" decoding="async" /></div>
+      }
+    </div>
+    @if (current(); as photo) {
+      <app-attachment show="actions" [attachment]="photo.attachment" />
+    }
+  </div>
+</ion-content>

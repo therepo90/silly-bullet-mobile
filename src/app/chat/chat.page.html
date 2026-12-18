@@ -1,0 +1,65 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>
+      SillyBullet
+      @if (!chat.connected()) {
+        <small class="muted">Connecting…</small>
+      }
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button aria-label="Search" (click)="toggleSearch()"><ion-icon slot="icon-only" name="search" /></ion-button>
+      <ion-button aria-label="Media" routerLink="/media"><ion-icon slot="icon-only" name="images" /></ion-button>
+      <ion-button aria-label="Account" (click)="signOut()"><ion-icon slot="icon-only" name="log-out-outline" /></ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  @if (searchOpen()) {
+    <ion-toolbar>
+      <ion-searchbar placeholder="Messages and files" [ngModel]="searchText()" (ngModelChange)="search($event ?? '')" />
+    </ion-toolbar>
+  }
+</ion-header>
+
+<ion-content [scrollY]="false">
+  <div #list class="list" (scroll)="onScroll()">
+    @if (!searching()) {
+      @for (item of chat.outgoing(); track item.clientId) {
+        <app-outgoing [item]="item" />
+      }
+    }
+    @for (message of shown(); track message.id) {
+      <app-message [message]="message" (photoOpened)="openPhoto(message)" />
+    }
+    @if (searching()) {
+      @if (finder.error()) {
+        <p class="error notice">{{ finder.error() }}</p>
+      } @else if (!finder.loading() && !finder.hasOlder() && shown().length === 0) {
+        <p class="muted notice">Nothing found</p>
+      }
+    }
+  </div>
+</ion-content>
+
+<ion-footer class="ion-no-border">
+  <ion-toolbar>
+    <div class="composer">
+      <ion-button fill="clear" aria-label="Send files" (click)="attach()"><ion-icon slot="icon-only" name="add" /></ion-button>
+      <ion-textarea
+        fill="outline"
+        placeholder="Message"
+        aria-label="Message"
+        autocapitalize="sentences"
+        [autoGrow]="true"
+        [rows]="1"
+        [ngModel]="text()"
+        (ngModelChange)="text.set($event ?? '')"
+      />
+      <ion-button aria-label="Send" [disabled]="text().trim() === ''" (click)="send()">
+        <ion-icon slot="icon-only" name="send" />
+      </ion-button>
+    </div>
+  </ion-toolbar>
+</ion-footer>
+
+<!-- Plain file inputs: unlike the camera plugin they hand over the original files. -->
+<input #mediaInput hidden type="file" accept="image/*,video/*" multiple (change)="sendFiles($event)" />
+<input #fileInput hidden type="file" multiple (change)="sendFiles($event)" />

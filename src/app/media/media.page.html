@@ -1,0 +1,28 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/chat" /></ion-buttons>
+    <ion-title>Media</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="grid">
+    @for (message of finder.matches(); track message.id) {
+      @if (photoOf(message); as url) {
+        <button type="button" class="photo" [attr.aria-label]="message.attachment!.name" (click)="open(message)">
+          <img [src]="url" alt="" loading="lazy" decoding="async" />
+        </button>
+      } @else {
+        <app-attachment show="file" [attachment]="message.attachment!" />
+      }
+    }
+  </div>
+  @if (finder.error()) {
+    <p class="error notice">{{ finder.error() }}</p>
+  } @else if (!finder.loading() && finder.matches().length === 0) {
+    <p class="muted notice">No photos or films yet</p>
+  }
+  <ion-infinite-scroll [disabled]="!finder.hasOlder()" (ionInfinite)="loadOlder($event)">
+    <ion-infinite-scroll-content />
+  </ion-infinite-scroll>
+</ion-content>

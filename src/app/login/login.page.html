@@ -1,0 +1,65 @@
+<ion-content>
+  <form (ngSubmit)="submit()">
+    <img src="assets/icon.png" alt="" width="80" height="80" />
+    <h1>SillyBullet</h1>
+    @if (hint()) {
+      <p class="muted">{{ hint() }}</p>
+    }
+    @if (hasCode()) {
+      <ion-input
+        fill="outline"
+        name="code"
+        placeholder="Code from the e-mail"
+        aria-label="Code from the e-mail"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        [ngModel]="code()"
+        (ngModelChange)="code.set($event)"
+      />
+    } @else {
+      <ion-input
+        fill="outline"
+        name="email"
+        type="email"
+        placeholder="E-mail"
+        aria-label="E-mail"
+        autocomplete="username"
+        [ngModel]="email()"
+        (ngModelChange)="email.set($event)"
+      />
+    }
+    @if (hasPassword()) {
+      <ion-input
+        fill="outline"
+        name="password"
+        type="password"
+        [placeholder]="step() === STEP.SignIn ? 'Password' : 'New password, at least 10 characters'"
+        aria-label="Password"
+        [autocomplete]="step() === STEP.SignIn ? 'current-password' : 'new-password'"
+        [ngModel]="password()"
+        (ngModelChange)="password.set($event)"
+      />
+    }
+    <ion-button type="submit" expand="block" [disabled]="busy()">
+      @if (busy()) {
+        <ion-spinner name="crescent" />
+      } @else {
+        {{ submitText() }}
+      }
+    </ion-button>
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+    <nav>
+      @if (step() === STEP.SignIn) {
+        <button type="button" class="link" (click)="show(STEP.SignUp)">Create an account</button>
+        <button type="button" class="link" (click)="show(STEP.RequestReset)">Forgot password?</button>
+      } @else {
+        <button type="button" class="link" (click)="show(STEP.SignIn)">Back to sign in</button>
+      }
+      @if (hasCode()) {
+        <button type="button" class="link" [disabled]="busy()" (click)="sendNewCode()">Send a new code</button>
+      }
+    </nav>
+  </form>
+</ion-content>

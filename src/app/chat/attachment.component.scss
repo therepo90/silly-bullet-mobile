@@ -1,0 +1,45 @@
+:host {
+  display: block;
+}
+
+.photo {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+img {
+  display: block;
+  /* Room for the photo before it arrives, so that the WebView sees which ones are in view. */
+  min-width: 120px;
+  min-height: 120px;
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.file {
+  max-width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ion-background-color);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+ion-progress-bar {
+  margin-top: 6px;
+  border-radius: 3px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 14px;
+}

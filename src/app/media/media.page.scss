@@ -1,0 +1,34 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 3px;
+}
+
+.photo,
+app-attachment {
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--sb-field);
+}
+
+.photo {
+  padding: 0;
+  border: 0;
+}
+
+app-attachment {
+  padding: 4px;
+  font-size: 13px;
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.notice {
+  padding: 24px;
+  text-align: center;
+}

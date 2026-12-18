@@ -1,0 +1,16 @@
+/node_modules
+/www
+/dist
+/out-tsc
+/.angular
+/coverage
+/logs
+/releases
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
+# Signing keys never belong here
+*.jks
+*.keystore

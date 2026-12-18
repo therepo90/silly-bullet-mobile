@@ -1,0 +1,50 @@
+@use '@ionic/angular/css/core.css';
+@use '@ionic/angular/css/normalize.css';
+@use '@ionic/angular/css/structure.css';
+@use '@ionic/angular/css/typography.css';
+
+/* The colours of the desktop app. */
+:root {
+  --ion-background-color: #14161a;
+  --ion-background-color-rgb: 20, 22, 26;
+  --ion-text-color: #e8eaed;
+  --ion-text-color-rgb: 232, 234, 237;
+  --ion-toolbar-background: #14161a;
+  --ion-item-background: transparent;
+  --ion-color-step-150: #30353d;
+
+  --ion-color-primary: #5fd38d;
+  --ion-color-primary-rgb: 95, 211, 141;
+  --ion-color-primary-contrast: #0e1511;
+  --ion-color-primary-contrast-rgb: 14, 21, 17;
+  --ion-color-primary-shade: #54ba7c;
+  --ion-color-primary-tint: #6fd798;
+
+  --sb-muted: #9aa0a6;
+  --sb-error: #ff8a80;
+  --sb-field: #1d2025;
+  --sb-border: #30353d;
+  --sb-own: #21402f;
+  --sb-other: #23272e;
+  --sb-link: #8fd8ff;
+
+  /* Android draws the app under its bars; Capacitor tells how big they are where the WebView itself does not. */
+  --ion-safe-area-top: var(--safe-area-inset-top, env(safe-area-inset-top));
+  --ion-safe-area-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom));
+}
+
+.muted {
+  color: var(--sb-muted);
+}
+
+.error {
+  color: var(--sb-error);
+}
+
+button.link {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: #9fdcb8;
+  font: inherit;
+}

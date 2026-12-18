@@ -1,0 +1,4 @@
+# fetch streams, AbortSignal.timeout and URL.canParse; the WebView updates itself from the Play Store
+Chrome >=120
+Safari >=17
+iOS >=17

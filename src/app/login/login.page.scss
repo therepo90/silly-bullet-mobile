@@ -1,0 +1,29 @@
+form {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  box-sizing: border-box;
+  max-width: 360px;
+  min-height: 85%;
+  margin: 0 auto;
+  padding: calc(24px + var(--ion-safe-area-top)) 24px 24px;
+}
+
+img {
+  align-self: center;
+}
+
+h1 {
+  margin: 0 0 8px;
+  text-align: center;
+}
+
+p {
+  margin: 0;
+}
+
+nav {
+  display: flex;
+  justify-content: space-between;
+}

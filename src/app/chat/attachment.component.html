@@ -1,0 +1,19 @@
+@if (show() !== 'actions') {
+  @if (photo(); as url) {
+  <button type="button" class="photo" [attr.aria-label]="attachment().name" (click)="photoOpened.emit()">
+    <img [src]="url" [alt]="attachment().name" loading="lazy" decoding="async" (error)="broken.set(true)" />
+  </button>
+} @else {
+  <button type="button" class="file" (click)="open()">{{ film() ? '▶ ' : '' }}{{ attachment().name }}</button>
+  }
+}
+@if (received() !== undefined) {
+  <ion-progress-bar [value]="progress()" />
+}
+@if (show() !== 'file') {
+<div class="actions">
+  <button type="button" class="link" (click)="save()">Save</button>
+  <button type="button" class="link" (click)="share()">Share</button>
+  <span class="muted">{{ attachment().size | fileSize }}</span>
+</div>
+}

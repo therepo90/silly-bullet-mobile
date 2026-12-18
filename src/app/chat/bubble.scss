@@ -1,0 +1,43 @@
+:host {
+  display: block;
+  align-self: flex-start;
+  box-sizing: border-box;
+  max-width: 82%;
+  padding: 9px 12px 7px;
+  border-radius: 12px;
+  background: var(--sb-other);
+}
+
+:host(.own) {
+  align-self: flex-end;
+  background: var(--sb-own);
+}
+
+p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+a {
+  color: var(--sb-link);
+}
+
+footer {
+  margin-top: 3px;
+  font-size: 11px;
+}
+
+.actions {
+  display: flex;
+  gap: 18px;
+  font-size: 14px;
+}
+
+ion-progress-bar {
+  width: 200px;
+  max-width: 100%;
+  margin: 8px 0 4px;
+  border-radius: 3px;
+}
