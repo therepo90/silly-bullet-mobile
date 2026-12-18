@@ -9,6 +9,7 @@ const config: CapacitorConfig = {
     // The app hides it when the saved session has been read.
     SplashScreen: { launchAutoHide: false, backgroundColor: '#14161a' },
     SystemBars: { style: 'DARK' },
+    LocalNotifications: { smallIcon: 'ic_stat_bullet', iconColor: '#5fd38d' },
   },
 };
 

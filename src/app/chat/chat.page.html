@@ -9,7 +9,7 @@
     <ion-buttons slot="end">
       <ion-button aria-label="Search" (click)="toggleSearch()"><ion-icon slot="icon-only" name="search" /></ion-button>
       <ion-button aria-label="Media" routerLink="/media"><ion-icon slot="icon-only" name="images" /></ion-button>
-      <ion-button aria-label="Account" (click)="signOut()"><ion-icon slot="icon-only" name="log-out-outline" /></ion-button>
+      <ion-button aria-label="Menu" (click)="openAppMenu()"><ion-icon slot="icon-only" name="ellipsis-vertical" /></ion-button>
     </ion-buttons>
   </ion-toolbar>
   @if (searchOpen()) {
@@ -27,7 +27,7 @@
       }
     }
     @for (message of shown(); track message.id) {
-      <app-message [message]="message" (photoOpened)="openPhoto(message)" />
+      <app-message (appLongPress)="openMenu(message)" [message]="message" (photoOpened)="openPhoto(message)" />
     }
     @if (searching()) {
       @if (finder.error()) {
@@ -41,6 +41,12 @@
 
 <ion-footer class="ion-no-border">
   <ion-toolbar>
+    @if (editing()) {
+      <div class="editing">
+        <span class="muted">Editing a message</span>
+        <button type="button" class="link" (click)="endEdit()">Cancel</button>
+      </div>
+    }
     <div class="composer">
       <ion-button fill="clear" aria-label="Send files" (click)="attach()"><ion-icon slot="icon-only" name="add" /></ion-button>
       <ion-textarea
@@ -53,8 +59,12 @@
         [ngModel]="text()"
         (ngModelChange)="text.set($event ?? '')"
       />
-      <ion-button aria-label="Send" [disabled]="text().trim() === ''" (click)="send()">
-        <ion-icon slot="icon-only" name="send" />
+      <ion-button
+        [attr.aria-label]="editing() ? 'Save' : 'Send'"
+        [disabled]="text().trim() === '' && !editing()?.attachment"
+        (click)="send()"
+      >
+        <ion-icon slot="icon-only" [name]="editing() ? 'checkmark' : 'send'" />
       </ion-button>
     </div>
   </ion-toolbar>

@@ -1,12 +1,14 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { IonProgressBar, ToastController } from '@ionic/angular/standalone';
+import { Capacitor } from '@capacitor/core';
 import { ApiError } from '../core/api.service';
 import type { Attachment } from '../core/chat.models';
 import { DownloadService } from '../core/download.service';
 import { FILE_KIND, FileKinds } from '../core/file-kind';
+import { SavedNotice } from '../core/saved-notice';
 import { FileSizePipe } from './file-size.pipe';
 
-const TOAST_MS = 3000;
+const TOAST_MS = 4000;
 
 /** What of an attachment is shown: the viewer has the photo itself, the gallery no room for buttons. */
 export type AttachmentParts = 'all' | 'actions' | 'file';
@@ -24,6 +26,7 @@ export type AttachmentParts = 'all' | 'actions' | 'file';
 export class AttachmentComponent {
   private readonly downloads = inject(DownloadService);
   private readonly toasts = inject(ToastController);
+  private readonly notice = inject(SavedNotice);
 
   public readonly attachment = input.required<Attachment>();
   public readonly show = input<AttachmentParts>('all');
@@ -51,8 +54,11 @@ export class AttachmentComponent {
 
   protected save(): void {
     void this.run(async (progress) => {
-      const place = await this.downloads.save(this.attachment(), progress);
-      await this.tell(`Saved in ${place}`);
+      const file = await this.downloads.save(this.attachment(), progress);
+      const { name } = this.attachment();
+      const canOpen = FileKinds.isSafeToOpen(name) && Capacitor.isNativePlatform();
+      await this.tell(`Saved in ${file.place}`, canOpen ? () => void this.downloads.openSaved(file) : undefined);
+      await this.notice.show(name, file);
     });
   }
 
@@ -69,8 +75,9 @@ export class AttachmentComponent {
     }
   }
 
-  private async tell(message: string): Promise<void> {
-    const toast = await this.toasts.create({ message, duration: TOAST_MS, position: 'top' });
+  private async tell(message: string, open?: () => void): Promise<void> {
+    const buttons = open === undefined ? [] : [{ text: 'Open', handler: open }];
+    const toast = await this.toasts.create({ message, buttons, duration: TOAST_MS, position: 'top' });
     await toast.present();
   }
 }

@@ -2,16 +2,17 @@
 @use '@ionic/angular/css/normalize.css';
 @use '@ionic/angular/css/structure.css';
 @use '@ionic/angular/css/typography.css';
+@use '@ionic/angular/css/palettes/dark.always.css';
 
-/* The colours of the desktop app. */
-:root {
+/* The colours of the desktop app, over Ionic's dark palette, which is set for each mode separately. */
+:root.md,
+:root.ios {
   --ion-background-color: #14161a;
   --ion-background-color-rgb: 20, 22, 26;
   --ion-text-color: #e8eaed;
   --ion-text-color-rgb: 232, 234, 237;
   --ion-toolbar-background: #14161a;
   --ion-item-background: transparent;
-  --ion-color-step-150: #30353d;
 
   --ion-color-primary: #5fd38d;
   --ion-color-primary-rgb: 95, 211, 141;
@@ -31,6 +32,17 @@
   /* Android draws the app under its bars; Capacitor tells how big they are where the WebView itself does not. */
   --ion-safe-area-top: var(--safe-area-inset-top, env(safe-area-inset-top));
   --ion-safe-area-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom));
+}
+
+:root ion-action-sheet {
+  --background: #2a2f37;
+  --color: #c4c8cd;
+  --button-color: #ffffff;
+  --button-background-activated: #ffffff;
+}
+
+:root ion-action-sheet .action-sheet-destructive {
+  --button-color: #ff8a80;
 }
 
 .muted {

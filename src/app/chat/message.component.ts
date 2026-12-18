@@ -17,7 +17,8 @@ import { AttachmentComponent } from './attachment.component';
       <!-- prettier-ignore -->
       <p>@for (piece of pieces(); track $index) {@if (piece.link) {<a [href]="piece.link" target="_blank" rel="noopener">{{ piece.text }}</a>} @else {{{ piece.text }}}}</p>
     }
-    <footer class="muted">{{ own() ? '' : message().deviceName + ', ' }}{{ message().createdAt | date: format() }}</footer>
+    <footer class="muted">{{ own() ? '' : message().deviceName + ', ' }}{{ message().createdAt | date: format()
+      }}{{ message().editedAt ? ', edited' : '' }}</footer>
   `,
   styleUrl: 'bubble.scss',
   imports: [AttachmentComponent, DatePipe],

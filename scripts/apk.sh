@@ -5,7 +5,11 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 ensure_node
 ensure_android
 
-run "Build the web app" build npx ng build
+# Notifications need the Firebase project's file; registering without it would crash the app.
+push=false
+[[ -f android/app/google-services.json ]] && push=true
+[[ "$push" == true ]] || echo "! Without notifications: android/app/google-services.json is missing (see README)"
+run "Build the web app" build npx ng build --define "PUSH_ENABLED=$push"
 run "Copy it into the Android project" sync npx cap sync android
 run "Build the APK" gradle bash -c 'cd android && ./gradlew assembleDebug --console=plain'
 mkdir -p releases

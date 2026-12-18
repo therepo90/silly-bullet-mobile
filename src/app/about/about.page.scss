@@ -1,0 +1,41 @@
+main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px 24px calc(24px + var(--ion-safe-area-bottom));
+}
+
+img {
+  display: block;
+  margin: 8px auto 0;
+}
+
+h1 {
+  margin: 12px 0 0;
+  text-align: center;
+}
+
+h2 {
+  margin: 28px 0 8px;
+  font-size: 18px;
+}
+
+.centred {
+  margin: 6px 0;
+  text-align: center;
+}
+
+a {
+  color: var(--sb-link);
+}
+
+dt {
+  margin-top: 14px;
+  color: var(--sb-muted);
+  font-size: 14px;
+}
+
+dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+  user-select: text;
+}

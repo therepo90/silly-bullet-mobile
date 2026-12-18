@@ -28,6 +28,14 @@ small {
   margin: auto;
 }
 
+.editing {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
 .composer {
   display: flex;
   align-items: flex-end;

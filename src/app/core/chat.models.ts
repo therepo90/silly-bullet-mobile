@@ -21,6 +21,8 @@ export interface NewAttachment extends Omit<Attachment, 'parts'> {
 
 export interface Message {
   readonly id: number;
+  /** Grows with every change of any message. */
+  readonly revision: number;
   /** Chosen by the sender, so that a retried send does not create a second message. */
   readonly clientId: string;
   readonly deviceId: string;
@@ -28,6 +30,12 @@ export interface Message {
   readonly text: string;
   readonly attachment: Attachment | null;
   readonly createdAt: string;
+  readonly editedAt: string | null;
+}
+
+export interface Deletion {
+  readonly id: number;
+  readonly revision: number;
 }
 
 /** A message on its way to the server. */

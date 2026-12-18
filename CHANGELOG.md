@@ -2,6 +2,26 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-19 – feat: edit and delete, notifications, About
+
+Needs a server from the same day or newer.
+
+### Added
+
+- Hold a message for its menu: edit, copy the text, delete. The change reaches all your devices, also those that were
+  offline.
+- Saving a file shows a notification; a tap opens the file.
+- Notifications about new messages while the app is closed, once a Firebase project is set up (see README).
+- About: the author, the version, and where your messages and files are kept.
+
+### Changed
+
+- Files are saved to Downloads/SillyBullet, where the Files app shows them at once.
+
+### Fixed
+
+- The options behind "+" and the other menus were dark grey on dark grey.
+
 ## 2026-12-18 – fix: install with more than one device connected
 
 ### Fixed

@@ -13,8 +13,8 @@ Logs are in `logs/`; `E2E_SCREENSHOTS=<folder>` keeps pictures of the end-to-end
 
 | Where | What |
 | --- | --- |
-| `src/app/core` | `ApiService` (fetch with the token), `SessionService` (account, saved session), `EventStream` (SSE over fetch, reconnects), `ChatService` (history, live messages, sending, retries), `MessageFinder` (search and gallery), `UploadService` + `PartSender`, `DownloadService` + `OriginalStore` (the only file that knows the file plugins), `FileKinds` |
-| `src/app/login`, `chat`, `media` | The pages; `PhotoViewerComponent` is a dialog |
+| `src/app/core` | `ApiService` (fetch with the token), `SessionService` (account, saved session), `EventStream` (SSE over fetch, reconnects), `ChatService` (history, live messages, sending, retries), `MessageFinder` (search and gallery), `UploadService` + `PartSender`, `DownloadService` + `OriginalStore` (the only file that knows the file plugins), `SavedNotice`, `PushService`, `FileKinds` |
+| `src/app/login`, `chat`, `media`, `about` | The pages; `LongPressDirective` opens the menu of a message; `PhotoViewerComponent` is a dialog |
 | `src/app/testing/fakes.ts` | Fakes for tests; injected, never monkey-patched |
 | `android/` | The native shell, committed; `npx cap sync` copies the web app into it |
 
@@ -29,10 +29,14 @@ State is in signals. `AppComponent` starts and stops the chat with the session.
 - Photos are `<img loading="lazy">` straight from upload-api; originals are downloaded, joined and checked (SHA-256) only to
   open, save or share. Photos over 45 MB are stored in parts and shown by name.
 - `ion-button` with `routerLink` needs `IonRouterLink` imported, otherwise the whole app reloads.
+- Follow the stream by `revision`, not by message id: edits and deletions have one too. A change is applied only when its
+  revision is newer than the one known for that message.
+- `declare const PUSH_ENABLED` is set by `ng build --define` in `scripts/apk.sh`; `register()` without Firebase crashes.
+- Our colours must be set on `:root.md` / `:root.ios`, where Ionic's dark palette sets its own.
 - Types are judged by extension; only known media and PDFs are opened with a tap, others go to the share sheet.
 
 ## Not done or not verified
 
-Never run on a real phone by the agent: file picker, Save, Share, Open, keyboard, status bar and waking up from sleep need a
-check there. Missing: notifications while the app is closed (needs Firebase), "Share to SillyBullet" from other apps, release
+Not checked on a real phone by the agent: Save into Downloads and its notification, push notifications (no Firebase project
+yet), the menu on a long press. Missing: "Share to SillyBullet" from other apps, release
 signing, iOS.

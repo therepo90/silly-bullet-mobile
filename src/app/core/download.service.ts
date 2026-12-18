@@ -3,7 +3,7 @@ import { sha256 } from 'js-sha256';
 import { ApiError, FETCH } from './api.service';
 import type { Attachment } from './chat.models';
 import { FileKinds } from './file-kind';
-import { OriginalStore } from './original-store';
+import { OriginalStore, type SavedFile } from './original-store';
 import { Retry, TRANSFER_OPTIONS } from './retry';
 
 /** Written to storage at once. A multiple of 3, so that the pieces can be joined as base64. */
@@ -29,9 +29,12 @@ export class DownloadService {
     await this.store.share(await this.original(attachment, progress));
   }
 
-  /** Returns where the copy is, to tell the user. */
-  public async save(attachment: Attachment, progress: (receivedBytes: number) => void): Promise<string> {
+  public async save(attachment: Attachment, progress: (receivedBytes: number) => void): Promise<SavedFile> {
     return this.store.save(await this.original(attachment, progress), FileKinds.safeName(attachment.name));
+  }
+
+  public async openSaved(file: SavedFile): Promise<void> {
+    await this.store.openSaved(file);
   }
 
   /** The path of the original in the cache, downloaded first when needed. */

@@ -43,8 +43,10 @@ const send = async (page, text) => {
 };
 const attach = async (page, kind, file) => {
   await page.getByRole('button', { name: 'Send files' }).click();
+  await page.waitForTimeout(500); // the menu slides in
   const chooser = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: kind }).click();
+  chooser.catch(() => page.screenshot({ path: 'logs/e2e-failure.png' }));
+  await page.locator('ion-action-sheet').getByRole('button', { name: kind, exact: true }).click();
   await (await chooser).setFiles(file);
   await page.locator('ion-action-sheet').waitFor({ state: 'detached' });
 };
@@ -80,6 +82,43 @@ test('text, photo and film reach the other phone', { timeout: 110_000 }, async (
   assert.equal(await second.getByRole('link', { name: 'https://example.com/a?b=1' }).getAttribute('href'), 'https://example.com/a?b=1');
   await send(second, 'Got it');
   await first.getByText('Got it').waitFor();
+
+  // Hold a message: edit it, then delete it; the other phone follows
+  const hold = async (page, text) => {
+    const { x, y, width, height } = await page.locator('app-message').filter({ hasText: text }).boundingBox();
+    await page.mouse.move(x + width / 2, y + height / 2);
+    await page.mouse.down();
+    await page.locator('ion-action-sheet').waitFor();
+    await page.mouse.up();
+    await page.waitForTimeout(500); // the menu slides in
+  };
+  const choose = async (page, name) => {
+    const menu = await page.locator('ion-action-sheet').last().elementHandle();
+    await page.locator('ion-action-sheet').last().getByRole('button', { name, exact: true }).click();
+    await page.waitForFunction((element) => !element.isConnected, menu);
+  };
+  await send(first, `tpyo ${run}`);
+  await second.getByText(`tpyo ${run}`).waitFor();
+  await field(first, 'Message').fill('half-written');
+  await hold(first, `tpyo ${run}`);
+  await picture(first, 'message-menu');
+  await choose(first, 'Edit');
+  await first.getByText('Editing a message').waitFor();
+  assert.equal(await field(first, 'Message').inputValue(), `tpyo ${run}`);
+  await field(first, 'Message').fill(`typo ${run}`);
+  await picture(first, 'editing');
+  await first.getByRole('button', { name: 'Save', exact: true }).click();
+  await second.getByText(`typo ${run}`).waitFor();
+  await second.getByText(/, edited/).waitFor();
+  assert.equal(await field(first, 'Message').inputValue(), 'half-written');
+  await hold(first, `typo ${run}`);
+  await choose(first, 'Delete');
+  await first.getByText('Delete this message on all your devices?').waitFor();
+  await first.waitForTimeout(500);
+  await choose(first, 'Delete');
+  await second.getByText(`typo ${run}`).waitFor({ state: 'detached' });
+  await first.getByText(`typo ${run}`).waitFor({ state: 'detached' });
+  await first.locator('ion-action-sheet').waitFor({ state: 'detached' });
 
   // Photo: seen on the other phone by itself
   const photo = join(folder, `photo-${run}.jpg`);
@@ -128,7 +167,17 @@ test('text, photo and film reach the other phone', { timeout: 110_000 }, async (
   // A restarted app is still signed in and has the history; signing out ends at the login
   await first.reload();
   await first.getByText('Got it').waitFor();
-  await first.getByRole('button', { name: 'Account' }).click();
+  await first.getByRole('button', { name: 'Menu' }).click();
+  await first.waitForTimeout(500);
+  await picture(first, 'app-menu');
+  await first.getByRole('button', { name: 'About' }).click();
+  await first.getByText('by RepoGamesStudio').waitFor();
+  await first.getByText(`in the folder sillybullet/${email}`).waitFor();
+  await first.waitForTimeout(500);
+  await picture(first, 'about');
+  await first.locator('app-about').getByRole('button', { name: 'back' }).click();
+  await first.locator('app-about').waitFor({ state: 'detached' });
+  await first.getByRole('button', { name: 'Menu' }).click();
   await first.getByRole('button', { name: 'Sign out' }).click();
   await first.getByRole('button', { name: 'Sign in' }).waitFor();
   assert.equal(await field(first, 'E-mail').inputValue(), email);

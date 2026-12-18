@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android shows only the shape of a notification icon; the app's own icon would be a filled square. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="64" android:viewportHeight="64">
+    <path android:fillColor="#FFFFFF" android:pathData="M24,20H38Q53,21 58,32Q53,43 38,44H24Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M6,23h13v5h-13z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M11,35h8v5h-8z" />
+</vector>

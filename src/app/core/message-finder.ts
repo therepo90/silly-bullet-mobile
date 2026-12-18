@@ -1,6 +1,8 @@
 import { inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiError, ApiService } from './api.service';
 import type { Message } from './chat.models';
+import { ChatService } from './chat.service';
 
 const PAGE_SIZE = 60;
 
@@ -22,6 +24,16 @@ export class MessageFinder {
   public readonly hasOlder = signal(false);
   public readonly loading = signal(false);
   public readonly error = signal('');
+
+  public constructor() {
+    const chat = inject(ChatService);
+    chat.edited.pipe(takeUntilDestroyed()).subscribe((message) => {
+      this.matches.update((list) => list.map((item) => (item.id === message.id ? message : item)));
+    });
+    chat.deleted.pipe(takeUntilDestroyed()).subscribe((id) => {
+      this.matches.update((list) => list.filter((item) => item.id !== id));
+    });
+  }
 
   public async start(filter: MessageFilter): Promise<void> {
     this.stop();

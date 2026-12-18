@@ -14,3 +14,5 @@ Thumbs.db
 # Signing keys never belong here
 *.jks
 *.keystore
+# Everybody's own Firebase project
+android/app/google-services.json

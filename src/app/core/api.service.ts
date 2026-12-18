@@ -48,16 +48,28 @@ export class ApiService {
   }
 
   public post<Answer>(path: string, body: unknown): Promise<Answer> {
+    return this.write<Answer>('POST', path, body);
+  }
+
+  public patch<Answer>(path: string, body: unknown): Promise<Answer> {
+    return this.write<Answer>('PATCH', path, body);
+  }
+
+  public delete<Answer>(path: string): Promise<Answer> {
+    return this.request<Answer>(path, { method: 'DELETE' });
+  }
+
+  private write<Answer>(method: string, path: string, body: unknown): Promise<Answer> {
     return this.request<Answer>(path, {
-      method: 'POST',
+      method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
   }
 
   /** The live event stream; `signal` closes it. */
-  public openEvents(after: number, signal: AbortSignal): Promise<Response> {
-    return this.send(`/api/events?after=${after}`, { headers: { Accept: 'text/event-stream' }, signal });
+  public openEvents(sinceRevision: number, signal: AbortSignal): Promise<Response> {
+    return this.send(`/api/events?since=${sinceRevision}`, { headers: { Accept: 'text/event-stream' }, signal });
   }
 
   private async request<Answer>(path: string, init: RequestInit): Promise<Answer> {

@@ -15,18 +15,24 @@ import {
   IonTitle,
   IonToolbar,
   ModalController,
+  NavController,
+  ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { add, images, logOutOutline, search, send } from 'ionicons/icons';
+import { add, checkmark, ellipsisVertical, images, search, send } from 'ionicons/icons';
+import { PATH } from '../app.routes';
+import { ApiError } from '../core/api.service';
 import type { Message } from '../core/chat.models';
 import { ChatService } from '../core/chat.service';
 import { MessageFinder } from '../core/message-finder';
 import { SessionService } from '../core/session.service';
 import { PhotoViewerComponent } from '../media/photo-viewer.component';
+import { LongPressDirective } from './long-press.directive';
 import { MessageComponent } from './message.component';
 import { OutgoingComponent } from './outgoing.component';
 
 const SEARCH_DELAY_MS = 300;
+const TOAST_MS = 3000;
 /** Older messages are asked for before the end is reached. */
 const LOAD_OLDER_WITHIN_PX = 1200;
 
@@ -47,6 +53,7 @@ const LOAD_OLDER_WITHIN_PX = 1200;
     IonTextarea,
     IonTitle,
     IonToolbar,
+    LongPressDirective,
     MessageComponent,
     OutgoingComponent,
     RouterLink,
@@ -56,6 +63,8 @@ export class ChatPage {
   private readonly session = inject(SessionService);
   private readonly sheets = inject(ActionSheetController);
   private readonly modals = inject(ModalController);
+  private readonly toasts = inject(ToastController);
+  private readonly navigation = inject(NavController);
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
   private readonly mediaInput = viewChild.required<ElementRef<HTMLInputElement>>('mediaInput');
   private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('fileInput');
@@ -63,6 +72,10 @@ export class ChatPage {
   protected readonly chat = inject(ChatService);
   protected readonly finder = new MessageFinder();
   protected readonly text = signal('');
+  /** The message whose text is in the composer, which then saves instead of sending. */
+  protected readonly editing = signal<Message | undefined>(undefined);
+  /** What was being written before the edit. */
+  private draft = '';
   protected readonly searchOpen = signal(false);
   protected readonly searchText = signal('');
   protected readonly searching = computed(() => this.searchOpen() && this.searchText().trim() !== '');
@@ -70,14 +83,85 @@ export class ChatPage {
   protected readonly shown = computed(() => (this.searching() ? this.finder.matches() : this.chat.messages()));
 
   public constructor() {
-    addIcons({ add, images, logOutOutline, search, send });
+    addIcons({ add, checkmark, ellipsisVertical, images, search, send });
   }
 
   protected send(): void {
+    const edited = this.editing();
+    if (edited !== undefined) {
+      void this.saveEdit(edited, this.text().trim());
+      return;
+    }
     this.chat.sendText(this.text());
     this.text.set('');
     this.closeSearch(); // so that the sent message is seen
     this.scrollToNewest();
+  }
+
+  /** The menu of a message held with a finger. */
+  protected async openMenu(message: Message): Promise<void> {
+    const sheet = await this.sheets.create({
+      buttons: [
+        { text: 'Edit', handler: () => this.beginEdit(message) },
+        ...(message.text === '' ? [] : [{ text: 'Copy text', handler: () => void this.copy(message.text) }]),
+        { text: 'Delete', role: 'destructive', handler: () => void this.askToDelete(message) },
+        { text: 'Cancel', role: 'cancel' },
+      ],
+    });
+    await sheet.present();
+  }
+
+  protected endEdit(): void {
+    this.editing.set(undefined);
+    this.text.set(this.draft);
+    this.draft = '';
+  }
+
+  private beginEdit(message: Message): void {
+    if (this.editing() === undefined) this.draft = this.text();
+    this.editing.set(message);
+    this.text.set(message.text);
+  }
+
+  private async saveEdit(message: Message, text: string): Promise<void> {
+    this.endEdit();
+    try {
+      await this.chat.edit(message.id, text);
+    } catch (error) {
+      // The text comes back, unless something else is being edited by now.
+      if (this.editing() === undefined) this.beginEdit({ ...message, text });
+      await this.tell(ApiError.textOf(error));
+    }
+  }
+
+  private async askToDelete(message: Message): Promise<void> {
+    const sheet = await this.sheets.create({
+      header: 'Delete this message on all your devices?',
+      buttons: [
+        { text: 'Delete', role: 'destructive', handler: () => void this.erase(message) },
+        { text: 'Cancel', role: 'cancel' },
+      ],
+    });
+    await sheet.present();
+  }
+
+  private async erase(message: Message): Promise<void> {
+    if (this.editing()?.id === message.id) this.endEdit();
+    try {
+      await this.chat.erase(message.id);
+    } catch (error) {
+      await this.tell(ApiError.textOf(error));
+    }
+  }
+
+  private async copy(text: string): Promise<void> {
+    await navigator.clipboard.writeText(text);
+    await this.tell('Copied');
+  }
+
+  private async tell(message: string): Promise<void> {
+    const toast = await this.toasts.create({ message, duration: TOAST_MS, position: 'top' });
+    await toast.present();
   }
 
   protected async attach(): Promise<void> {
@@ -130,10 +214,11 @@ export class ChatPage {
     await modal.present();
   }
 
-  protected async signOut(): Promise<void> {
+  protected async openAppMenu(): Promise<void> {
     const sheet = await this.sheets.create({
       header: this.session.email(),
       buttons: [
+        { text: 'About', handler: () => void this.navigation.navigateForward(`/${PATH.About}`) },
         { text: 'Sign out', role: 'destructive', handler: () => void this.session.signOut() },
         { text: 'Cancel', role: 'cancel' },
       ],

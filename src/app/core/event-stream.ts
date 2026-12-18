@@ -1,7 +1,7 @@
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { ApiService } from './api.service';
-import type { Message } from './chat.models';
-import { SseParser } from './sse-parser';
+import type { Deletion, Message } from './chat.models';
+import { type SseEvent, SseParser } from './sse-parser';
 
 export interface StreamTiming {
   readonly firstReconnectMs: number;
@@ -16,11 +16,13 @@ export const STREAM_TIMING = new InjectionToken<StreamTiming>('STREAM_TIMING', {
 });
 
 export interface StreamListener {
+  /** New or edited. */
   message(message: Message): void;
+  deletion(deletion: Deletion): void;
   connected(connected: boolean): void;
 }
 
-/** Receives new messages live. Reconnects by itself and continues after the last message it delivered. */
+/** Receives new, edited and deleted messages live. Reconnects by itself and continues after the last change. */
 @Injectable({ providedIn: 'root' })
 export class EventStream {
   private readonly api = inject(ApiService);
@@ -29,9 +31,9 @@ export class EventStream {
   private wake: () => void = () => undefined;
   private generation = 0;
 
-  public start(after: number, listener: StreamListener): void {
+  public start(sinceRevision: number, listener: StreamListener): void {
     this.stop();
-    void this.run(after, listener, this.generation);
+    void this.run(sinceRevision, listener, this.generation);
   }
 
   public stop(): void {
@@ -45,18 +47,20 @@ export class EventStream {
     this.wake();
   }
 
-  private async run(after: number, listener: StreamListener, generation: number): Promise<void> {
-    let last = after;
+  private async run(sinceRevision: number, listener: StreamListener, generation: number): Promise<void> {
+    let last = sinceRevision;
     let failures = 0;
     while (generation === this.generation) {
       const connection = new AbortController();
       this.connection = connection;
       try {
-        for await (const message of this.read(last, connection, () => listener.connected(true))) {
+        for await (const { type, data } of this.read(last, connection, () => listener.connected(true))) {
           if (generation !== this.generation) return;
-          last = Math.max(last, message.id);
+          const change = JSON.parse(data) as Message | Deletion;
+          last = Math.max(last, change.revision);
           failures = 0;
-          listener.message(message);
+          if (type === 'message') listener.message(change as Message);
+          if (type === 'deleted') listener.deletion(change);
         }
       } catch {
         // Lost, refused or aborted: all the same, the loop tries again.
@@ -70,10 +74,10 @@ export class EventStream {
     }
   }
 
-  private async *read(after: number, connection: AbortController, opened: () => void): AsyncGenerator<Message> {
+  private async *read(since: number, connection: AbortController, opened: () => void): AsyncGenerator<SseEvent> {
     let silence = this.watchSilence(connection);
     try {
-      const response = await this.api.openEvents(after, connection.signal);
+      const response = await this.api.openEvents(since, connection.signal);
       const reader = response.body?.getReader();
       if (reader === undefined) return;
       opened();
@@ -84,9 +88,7 @@ export class EventStream {
         if (done) return;
         clearTimeout(silence);
         silence = this.watchSilence(connection);
-        for (const event of parser.feed(decoder.decode(value, { stream: true }))) {
-          if (event.type === 'message') yield JSON.parse(event.data) as Message;
-        }
+        yield* parser.feed(decoder.decode(value, { stream: true }));
       }
     } finally {
       clearTimeout(silence);

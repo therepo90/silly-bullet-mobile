@@ -1,0 +1,37 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/chat" /></ion-buttons>
+    <ion-title>About</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main>
+    <img src="assets/icon.png" alt="" width="72" height="72" />
+    <h1>SillyBullet</h1>
+    <p class="muted centred">Version {{ version() }}</p>
+    <p class="centred">by RepoGamesStudio<br /><a href="https://therepo90.github.io" target="_blank" rel="noopener">therepo90.github.io</a></p>
+
+    <h2>Where your data is</h2>
+    <dl>
+      <dt>Account</dt>
+      <dd>{{ email() }}</dd>
+      <dt>Messages</dt>
+      <dd>On the server {{ environment.serverUrl }}</dd>
+      <dt>Photos, films and files</dt>
+      <dd>On {{ environment.filesUrl }}, in the folder sillybullet/{{ email() }}. Whoever knows the address of a file can open it.</dd>
+      <dt>Files you save on this phone</dt>
+      <dd>{{ savedPlace }}, which the Files app shows under Downloads</dd>
+      <dt>Files you open or share</dt>
+      <dd>In the app's cache, which Android empties when it needs space</dd>
+      <dt>Notifications</dt>
+      <dd>
+        @if (notifications) {
+          Come through Google's Firebase with the beginning of the message
+        } @else {
+          Not set up in this version of the app
+        }
+      </dd>
+    </dl>
+  </main>
+</ion-content>

@@ -102,6 +102,13 @@ describe('file transfers', () => {
     expect(store.opened).toEqual([path, path]);
   });
 
+  it('saves the original under its own name', async () => {
+    const attachment = { ...stored(bytesOf(7), bytesOf(3)), name: 'my/film.mp4' };
+    const saved = await TestBed.inject(DownloadService).save(attachment, () => undefined);
+    expect(saved.path).toBe('saved/my_film.mp4');
+    expect(store.files.get(saved.path)?.length).toBe(10);
+  });
+
   it('refuses a file that differs from the original', async () => {
     const attachment = { ...stored(bytesOf(10), bytesOf(10)), sha256: 'a'.repeat(64) };
     await expectAsync(TestBed.inject(DownloadService).open(attachment, () => undefined)).toBeRejectedWithError(/differs/);

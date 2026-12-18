@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { Subject } from 'rxjs';
 import { ApiError, ApiService } from './api.service';
-import type { Message, NewAttachment, Outgoing } from './chat.models';
+import type { Deletion, Message, NewAttachment, Outgoing } from './chat.models';
 import { EventStream } from './event-stream';
 import { UploadService } from './upload.service';
 
@@ -14,7 +15,8 @@ export class ChatService {
   private readonly events = inject(EventStream);
   private readonly uploads = inject(UploadService);
 
-  private readonly knownIds = new Set<number>();
+  /** By message id; also of deleted ones, so that a late answer does not bring them back. */
+  private readonly revisions = new Map<number, number>();
   private readonly uploadQueue: string[] = [];
   private currentUpload: { readonly clientId: string; readonly abort: AbortController } | undefined;
   private loading = false;
@@ -27,6 +29,9 @@ export class ChatService {
   public readonly outgoing = signal<readonly Outgoing[]>([]);
   public readonly connected = signal(false);
   public readonly hasOlder = signal(false);
+  /** For lists of their own, such as search results. */
+  public readonly edited = new Subject<Message>();
+  public readonly deleted = new Subject<number>();
 
   public start(): void {
     this.stop();
@@ -39,7 +44,7 @@ export class ChatService {
     this.currentUpload?.abort.abort();
     this.currentUpload = undefined;
     this.uploadQueue.length = 0;
-    this.knownIds.clear();
+    this.revisions.clear();
     this.loading = false;
     this.messages.set([]);
     this.outgoing.set([]);
@@ -58,8 +63,8 @@ export class ChatService {
     const { generation } = this;
     this.loading = true;
     try {
-      const page = await this.page({ before: oldest.id });
-      if (generation === this.generation) this.addPage(page);
+      const { messages } = await this.page({ before: oldest.id });
+      if (generation === this.generation) this.addPage(messages);
     } catch {
       // Scrolling asks again.
     } finally {
@@ -96,6 +101,17 @@ export class ChatService {
     }
   }
 
+  /** Changes the text of a message on every device. */
+  public async edit(id: number, text: string): Promise<void> {
+    const { message } = await this.api.patch<{ message: Message }>(`/api/messages/${id}`, { text });
+    this.accept(message);
+  }
+
+  /** Deletes a message on every device. */
+  public async erase(id: number): Promise<void> {
+    this.acceptDeletion(await this.api.delete<Deletion>(`/api/messages/${id}`));
+  }
+
   /** Cancels a message that is still being sent, or forgets a failed one. */
   public discard(clientId: string): void {
     const queued = this.uploadQueue.indexOf(clientId);
@@ -106,11 +122,12 @@ export class ChatService {
 
   private async loadNewest(generation: number): Promise<void> {
     try {
-      const page = await this.page({});
+      const { messages, revision } = await this.page({});
       if (generation !== this.generation) return;
-      this.addPage(page);
-      this.events.start(page.at(-1)?.id ?? 0, {
+      this.addPage(messages);
+      this.events.start(revision, {
         message: (message) => this.accept(message),
+        deletion: (deletion) => this.acceptDeletion(deletion),
         connected: (connected) => this.connected.set(connected),
       });
     } catch {
@@ -121,24 +138,37 @@ export class ChatService {
   }
 
   /** Oldest first, as the server sends it. */
-  private async page(query: { before?: number }): Promise<Message[]> {
-    const { messages } = await this.api.get<{ messages: Message[] }>('/api/messages', { limit: PAGE_SIZE, ...query });
-    return messages;
+  private page(query: { before?: number }): Promise<{ messages: Message[]; revision: number }> {
+    return this.api.get('/api/messages', { limit: PAGE_SIZE, ...query });
   }
 
   private addPage(page: readonly Message[]): void {
-    const added = page.filter(({ id }) => !this.knownIds.has(id));
-    for (const { id } of added) this.knownIds.add(id);
+    const added = page.filter(({ id }) => !this.revisions.has(id));
+    for (const { id, revision } of added) this.revisions.set(id, revision);
     this.hasOlder.set(page.length === PAGE_SIZE);
     this.messages.update((list) => [...list, ...[...added].reverse()]);
   }
 
+  /** A new or edited message, from the stream or from the answer to a request: both bring it. */
   private accept(message: Message): void {
-    // The answer to a send and the live stream both bring it.
-    if (this.knownIds.has(message.id)) return;
-    this.knownIds.add(message.id);
+    const known = this.revisions.get(message.id);
+    if (known !== undefined && known >= message.revision) return;
+    // An edited message from before the loaded ones comes when the user scrolls to it.
+    const isOlder = this.hasOlder() && message.id < (this.messages().at(-1)?.id ?? 0);
+    if (known === undefined && !isOlder) {
+      this.messages.update((list) => [message, ...list]);
+    } else {
+      this.messages.update((list) => list.map((item) => (item.id === message.id ? message : item)));
+      this.edited.next(message);
+    }
+    if (known !== undefined || !isOlder) this.revisions.set(message.id, message.revision);
     this.remove(message.clientId);
-    this.messages.update((list) => [message, ...list]);
+  }
+
+  private acceptDeletion({ id, revision }: Deletion): void {
+    this.revisions.set(id, revision);
+    this.messages.update((list) => list.filter((message) => message.id !== id));
+    this.deleted.next(id);
   }
 
   private async uploadNext(): Promise<void> {
