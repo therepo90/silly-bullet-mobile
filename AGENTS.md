@@ -31,12 +31,13 @@ State is in signals. `AppComponent` starts and stops the chat with the session.
 - `ion-button` with `routerLink` needs `IonRouterLink` imported, otherwise the whole app reloads.
 - Follow the stream by `revision`, not by message id: edits and deletions have one too. A change is applied only when its
   revision is newer than the one known for that message.
+- Local notifications need `isExactNotification: false`: the default opens Android's "Alarms & reminders" settings.
 - `declare const PUSH_ENABLED` is set by `ng build --define` in `scripts/apk.sh`; `register()` without Firebase crashes.
 - Our colours must be set on `:root.md` / `:root.ios`, where Ionic's dark palette sets its own.
 - Types are judged by extension; only known media and PDFs are opened with a tap, others go to the share sheet.
 
 ## Not done or not verified
 
-Not checked on a real phone by the agent: Save into Downloads and its notification, push notifications (no Firebase project
-yet), the menu on a long press. Missing: "Share to SillyBullet" from other apps, release
+Confirmed by the owner on a Pixel 9a (Android 17): push notifications, Save into Downloads and its notification. Not confirmed
+on a real phone: the menu on a long press. Missing: "Share to SillyBullet" from other apps, release
 signing, iOS.

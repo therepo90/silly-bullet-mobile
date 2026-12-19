@@ -35,6 +35,7 @@ export class SavedNotice {
           title: name,
           body: `Saved in ${saved.place}. Tap to open.`,
           channelId: CHANNEL.id,
+          isExactNotification: false, // exact is the default and opens Android's "Alarms & reminders" settings
           extra: { saved },
         },
       ],

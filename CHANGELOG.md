@@ -2,6 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-19 – fix: saving a file no longer opens the alarm settings
+
+### Fixed
+
+- Saving a file no longer opens Android's "Alarms & reminders" settings.
+
 ## 2026-12-19 – feat: handwritten icon, licence
 
 ### Changed
